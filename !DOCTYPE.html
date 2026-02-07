@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Izna's Universe 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Orbitron:wght@400;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. COSMIC THEME --- */
+        :root {
+            --gold: #ffd700;
+            --neon-pink: #ff0055;
+            --orbit-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        /* Moving Starfield */
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            animation: spaceTravel 120s linear infinite;
+            opacity: 0.5; z-index: 0;
+        }
+        @keyframes spaceTravel { from { background-position: 0 0; } to { background-position: 1000px 1000px; } }
+
+        /* --- 2. THE UNIVERSE CONTAINER --- */
+        .universe {
+            position: relative;
+            width: 600px; height: 600px;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10;
+            transition: transform 1s ease;
+            transform: scale(0.8); /* Start zoomed out slightly */
+        }
+
+        /* --- 3. THE SUN (CENTRAL PHOTO) --- */
+        .sun-container {
+            position: absolute;
+            width: 180px; height: 180px;
+            z-index: 20;
+            cursor: pointer;
+        }
+
+        .sun-photo {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--gold);
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.4);
+            animation: pulseSun 3s infinite;
+            position: relative; z-index: 2;
+        }
+        
+        .sun-glow {
+            position: absolute; top: -20px; left: -20px; right: -20px; bottom: -20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,215,0,0.2) 0%, transparent 70%);
+            animation: rotateGlow 10s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes pulseSun { 0% { transform: scale(1); box-shadow: 0 0 30px rgba(255, 215, 0, 0.3); } 50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(255, 215, 0, 0.6); } 100% { transform: scale(1); box-shadow: 0 0 30px rgba(255, 215, 0, 0.3); } }
+        @keyframes rotateGlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- 4. THE ORBITS & PLANETS --- */
+        .orbit-ring {
+            position: absolute;
+            border: 1px dashed var(--orbit-color);
+            border-radius: 50%;
+            animation: rotateOrbit linear infinite;
+        }
+
+        /* Planet (The Clickable Day Icons) */
+        .planet {
+            position: absolute;
+            top: 50%; left: 100%; /* Position on the ring */
+            transform: translate(-50%, -50%);
+            width: 50px; height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            /* Counter-rotate to keep icon upright */
+            animation: counterRotate linear infinite; 
+        }
+        .planet:hover {
+            background: var(--neon-pink);
+            box-shadow: 0 0 30px var(--neon-pink);
+            transform: translate(-50%, -50%) scale(1.3);
+            z-index: 100;
+        }
+        .planet.unlocked { border-color: var(--gold); color: var(--gold); }
+
+        /* Orbit Speeds & Sizes */
+        .orbit-1 { width: 300px; height: 300px; animation-duration: 20s; z-index: 15; }
+        .orbit-1 .planet { animation-duration: 20s; } /* Must match orbit duration */
+        
+        .orbit-2 { width: 450px; height: 450px; animation-duration: 35s; animation-direction: reverse; z-index: 14; }
+        .orbit-2 .planet { animation-duration: 35s; animation-direction: reverse; }
+
+        .orbit-3 { width: 600px; height: 600px; animation-duration: 50s; z-index: 13; }
+        .orbit-3 .planet { animation-duration: 50s; }
+
+        @keyframes rotateOrbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes counterRotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(-360deg); } }
+
+        /* --- 5. EXPANDED CARD OVERLAY --- */
+        #card-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none;
+            transition: 0.5s;
+        }
+        #card-overlay.visible { opacity: 1; pointer-events: auto; }
+
+        .glass-card {
+            width: 350px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transform: scale(0.8); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        #card-overlay.visible .glass-card { transform: scale(1); }
+
+        .card-img {
+            width: 100%; height: 200px; object-fit: cover;
+            border-radius: 15px; margin-bottom: 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            background: var(--neon-pink); color: white;
+            border: none; padding: 10px 30px; border-radius: 30px;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+        .close-btn:hover { background: white; color: var(--neon-pink); }
+
+        /* --- 6. VIRTUAL GUIDE & UI --- */
+        #virtual-guide {
+            position: fixed; bottom: 0; left: 0; height: 50vh;
+            z-index: 90; filter: drop-shadow(0 0 20px rgba(0,0,0,0.5));
+            pointer-events: none;
+            transition: transform 0.5s;
+            transform: translateX(-100%);
+        }
+        #virtual-guide.visible { transform: translateX(0); }
+
+        .speech-bubble {
+            position: fixed; bottom: 45vh; left: 150px;
+            background: white; color: #222; padding: 15px 20px;
+            border-radius: 20px; border-bottom-left-radius: 0;
+            font-weight: 700; max-width: 200px;
+            opacity: 0; transition: 0.5s; z-index: 91;
+        }
+        .speech-bubble.visible { opacity: 1; }
+
+        /* --- 7. ENTER SCREEN --- */
+        #enter-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 300;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1s;
+        }
+        .enter-btn {
+            background: transparent; color: var(--gold); border: 2px solid var(--gold);
+            padding: 15px 40px; font-size: 1.5rem; font-family: 'Orbitron', sans-serif;
+            cursor: pointer; letter-spacing: 2px; transition: 0.3s; margin-top: 20px;
+        }
+        .enter-btn:hover { background: var(--gold); color: black; box-shadow: 0 0 30px var(--gold); }
+
+        /* Mobile Fixes */
+        @media (max-width: 768px) {
+            .universe { transform: scale(0.55); }
+            #virtual-guide { left: -50px; height: 35vh; }
+            .speech-bubble { left: 20px; bottom: 35vh; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <audio id="bg-music" loop>
+        <source src="song.mp3.mp3" type="audio/mp3">
+        <source src="song.mp3" type="audio/mp3">
+        <source src="https://cdn.pixabay.com/download/audio/2022/11/22/audio_febc508520.mp3" type="audio/mp3">
+    </audio>
+
+    <div id="enter-screen">
+        <h1 style="font-family: 'Great Vibes'; font-size: 5rem; color: var(--neon-pink); margin: 0;">For Izna</h1>
+        <p style="color: #888; letter-spacing: 3px;">YOU ARE MY UNIVERSE</p>
+        <button class="enter-btn" onclick="enterUniverse()">ENTER</button>
+    </div>
+
+    <div class="universe" id="universe">
+        
+        <div class="sun-container" onclick="showFinalSurprise()">
+            <div class="sun-glow"></div>
+            <img src="girl.jpg" class="sun-photo" alt="Izna" onerror="this.src='https://placehold.co/200/pink/white?text=Izna'">
+        </div>
+
+        <div class="orbit-ring orbit-1">
+            <div class="planet" onclick="openCard(0)" style="left: 50%; top: 0;">🌹</div>
+            <div class="planet" onclick="openCard(1)" style="left: 50%; top: 100%;">💍</div>
+        </div>
+
+        <div class="orbit-ring orbit-2">
+            <div class="planet" onclick="openCard(2)" style="left: 0; top: 50%;">🍫</div>
+            <div class="planet" onclick="openCard(3)" style="left: 100%; top: 50%;">🧸</div>
+            <div class="planet" onclick="openCard(4)" style="left: 50%; top: 0;">🤞</div>
+        </div>
+
+        <div class="orbit-ring orbit-3">
+            <div class="planet" onclick="openCard(5)" style="left: 15%; top: 15%;">🤗</div>
+            <div class="planet" onclick="openCard(6)" style="left: 85%; top: 85%;">💋</div>
+            <div class="planet" onclick="openCard(7)" style="left: 85%; top: 15%;">❤️</div>
+        </div>
+
+    </div>
+
+    <img src="boy.jpg" id="virtual-guide" alt="Guide" onerror="this.style.display='none'">
+    <div class="speech-bubble" id="bubble">Click the planets revolving around you!</div>
+
+    <div id="card-overlay">
+        <div class="glass-card">
+            <img src="" id="modal-img" class="card-img">
+            <h2 id="modal-title" style="font-family: 'Great Vibes'; font-size: 2.5rem; color: var(--gold); margin: 10px 0;"></h2>
+            <p id="modal-msg" style="font-size: 1.1rem; line-height: 1.5; color: #eee;"></p>
+            <div id="modal-quote" style="font-size: 0.9rem; color: #aaa; margin-top: 15px; font-style: italic;"></div>
+            <button class="close-btn" onclick="closeCard()">Continue Orbit</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const cards = [
+            { title: "Rose Day", img: "https://images.unsplash.com/photo-1548505293-27768e1a690e?q=80&w=600", msg: "Like a rose in a galaxy of stars, you are the most beautiful thing I've ever found. 🌹", quote: "“Love is the flower you've got to let grow.”" },
+            { title: "Propose Day", img: "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=600", msg: "Izu, my partner... will you orbit through life with me? Forever? 💍", quote: "“I ask you to pass through life at my side.”" },
+            { title: "Chocolate Day", img: "https://images.unsplash.com/photo-1548848221-0c2e497ed557?q=80&w=600", msg: "You are sweeter than stardust. Life is delicious with you. 🍫", quote: "“All you need is love. But a little chocolate helps.”" },
+            { title: "Teddy Day", img: "https://images.unsplash.com/photo-1555443409-99f4378e4525?q=80&w=600", msg: "Sending you a cosmic hug! Keep this bear safe until I can hold you myself. 🧸", quote: "“Bears don't need hearts as they are stuffed with love.”" },
+            { title: "Promise Day", img: "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?q=80&w=600", msg: "I promise to be your gravity, keeping you grounded and safe, always. 🤞", quote: "“I promise to be your biggest fan.”" },
+            { title: "Hug Day", img: "https://images.unsplash.com/photo-1517487216140-77a8790cb54e?q=80&w=600", msg: "Wrapping my arms around you across the distance. Feel my warmth! 🤗", quote: "“A hug is a handshake from the heart.”" },
+            { title: "Kiss Day", img: "https://images.unsplash.com/photo-1514322691507-6c2419c81b5e?q=80&w=600", msg: "A gentle kiss to remind you that you are my favorite person in the universe. 💋", quote: "“A kiss is a lovely trick designed by nature.”" },
+            { title: "My Valentine", img: "girl.jpg", msg: "To Izna. You are my moon, my stars, and my everything. Happy Valentine's Day! ❤️", quote: "“In all the world, there is no heart for me like yours.”" }
+        ];
+
+        // --- FUNCTIONS ---
+        
+        function enterUniverse() {
+            // Play Audio
+            const audio = document.getElementById('bg-music');
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log("Audio issue"));
+
+            // Hide Enter Screen
+            document.getElementById('enter-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('enter-screen').style.display = 'none';
+                document.getElementById('virtual-guide').classList.add('visible');
+                setTimeout(() => {
+                    document.getElementById('bubble').classList.add('visible');
+                }, 1000);
+            }, 1000);
+        }
+
+        function openCard(index) {
+            const data = cards[index];
+            document.getElementById('modal-title').innerText = data.title;
+            document.getElementById('modal-msg').innerText = data.msg;
+            document.getElementById('modal-quote').innerText = data.quote;
+            
+            // Check for girl.jpg specifically for final card
+            const imgEl = document.getElementById('modal-img');
+            imgEl.src = data.img;
+            // Add error handler for local image fallback
+            if(index === 7) {
+                imgEl.onerror = function() { this.src = 'https://placehold.co/200/pink/white?text=Izna'; };
+            }
+
+            document.getElementById('card-overlay').classList.add('visible');
+            
+            // Pause Orbits visually
+            document.querySelectorAll('.orbit-ring').forEach(el => {
+                el.style.animationPlayState = 'paused';
+            });
+        }
+
+        function closeCard() {
+            document.getElementById('card-overlay').classList.remove('visible');
+            // Resume Orbits
+            document.querySelectorAll('.orbit-ring').forEach(el => {
+                el.style.animationPlayState = 'running';
+            });
+        }
+
+        function showFinalSurprise() {
+            document.getElementById('modal-title').innerText = "To My Cutie";
+            document.getElementById('modal-msg').innerHTML = `"You are my sun, my moon, my star,<br>The loveliest girl, near or far.<br>With every giggle, with every glance,<br>You make my happy heart just dance.<br>I love you! 💖"`;
+            document.getElementById('modal-quote').innerText = "Tap the planets to explore more.";
+            document.getElementById('modal-img').src = "girl.jpg";
+            document.getElementById('card-overlay').classList.add('visible');
+        }
+
+    </script>
+</body>
+</html>
